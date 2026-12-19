@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "betterbamboocane",
+  "version": "${version}",
+  "name": "Better Bamboo & Sugarcane Harvesting",
+  "description": "Bottom bamboo block (incl. sapling) has no collision for easy walking; bottom sugarcane block is protected from accidental breaking. 更好的竹子和甘蔗收割 · 作者：${mod_author}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contact": {
+    "homepage": "${mod_homepage}",
+    "sources": "${mod_github}"
+  },
+  "license": "MIT",
+  "icon": "assets/betterbamboocane/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.heishan.betterbamboocane.BetterBambooSugarcane"
+    ],
+    "client": [
+      "com.heishan.betterbamboocane.client.BetterBambooSugarcaneClient"
+    ],
+    "modmenu": [
+      "com.heishan.betterbamboocane.client.compat.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "betterbamboocane.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version_range}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

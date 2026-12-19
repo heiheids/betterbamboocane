@@ -1,0 +1,74 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven { name = 'Aliyun'; url = 'https://maven.aliyun.com/repository/public' }
+    maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // 26.3 起游戏本体不再混淆（官方清单只提供 client / server，无 mappings 文件），
+    // 因此使用恒等映射：official 与 named 同名，源码中的 net.minecraft.* 官方名字可直接对应。
+    mappings loom.layered {
+        mappings(net.fabricmc.loom.api.mappings.layered.spec.FileSpec.createFromFile(
+            file('mappings/identity.tiny'))) {
+            fallbackNamespaces('official', 'named')
+        }
+    }
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // ModMenu 仅编译期引用：用于「模组菜单里的设置按钮」。运行时不依赖它（没装也能跑）。
+    // jar 从实例 mods 里复制到工程 libs/，不引入外部下载依赖。
+    modCompileOnly files("libs/modmenu-21.0.0.jar")
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'loader_version', project.loader_version
+    inputs.property 'minecraft_version_range', project.minecraft_version_range
+    // 下面三个也参与模板展开，必须声明为输入，否则改了不会重跑，产物仍是旧的
+    inputs.property 'mod_author', project.mod_author
+    inputs.property 'mod_homepage', project.mod_homepage
+    inputs.property 'mod_github', project.mod_github
+    // 模板里有中文（作者名），必须显式指定 UTF-8，否则按平台默认编码读会变成乱码
+    filteringCharset = 'UTF-8'
+    filesMatching('fabric.mod.json') {
+        expand(
+            version: project.version,
+            loader_version: project.loader_version,
+            minecraft_version_range: project.minecraft_version_range,
+            mod_author: project.mod_author,
+            mod_homepage: project.mod_homepage,
+            mod_github: project.mod_github
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = project.java_version as Integer
+}
+
+java {
+    // 26.3 使用恒等映射，没有 intermediary 命名空间，remapSourcesJar 无法工作，
+    // 因此不生成 sources jar（源码随工程本身提供）。
+    sourceCompatibility = JavaVersion.toVersion(project.java_version)
+    targetCompatibility = JavaVersion.toVersion(project.java_version)
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
