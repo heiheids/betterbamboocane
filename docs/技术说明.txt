@@ -1,0 +1,85 @@
+更好的竹子和甘蔗收割 · 技术说明
+================================================================
+
+一、工程坐标
+  目标：Minecraft 26.3 / Fabric（loader 0.20.1，Fabric API 0.166.2+26.3）
+  构建：Gradle 9.7.1 + fabric-loom 1.18.4，Java 25（构建机 JDK 25）
+  映射：26.x 起本体不再混淆 → 恒等映射 mappings/identity.tiny，
+        源码直接用 net.minecraft.* 官方名；loader / fabric-api 用
+        modImplementation，无需 refmap。
+
+二、包结构与模块职责
+  com.heishan.betterbamboocane
+    BetterBambooSugarcane        公共入口：加载配置、注册服务端拦截事件
+    config/ModConfig             配置数据模型（两功能 × 启用/锁定）
+    config/ConfigStore           配置存取：内存单例 + config/betterbamboocane.json
+    core/PlantRules              「最底一格」判定（两功能唯一判定来源）
+    mixin/BambooStalkCollisionMixin      功能一·竹子状态
+    mixin/BlockBehaviourCollisionMixin   功能一·竹笋状态
+    protection/BottomSugarcaneGuard      功能二
+    client/BetterBambooSugarcaneClient   客户端入口
+    client/KeyBindings           两个快捷键的注册与消费
+    client/SettingsScreen        设置界面
+    client/compat/ModMenuIntegration     ModMenu 齿轮按钮（仅编译期依赖）
+
+三、功能一实现（碰撞）
+  注入点：BlockBehaviour$BlockStateBase 的 getCollisionShape 两个重载
+  （2 参走 clinit 缓存、3 参实时），@Mixin(targets=...) + @At("RETURN")
+  （RETURN 注入覆盖缓存提前返回的 return），每次查询用真实 level/pos 动态判定。
+  **不能注入方块类自身的 getCollisionShape**：26.3 的 BlockStateBase 在
+  Blocks.<clinit> 阶段把碰撞结果写进 final Cache.collisionShape 并永久复用，
+  注入方块类只会影响 clinit 那一次，把空碰撞写死进缓存、功能开关失效
+  （字节码实证：2 参重载 cache!=null 时直接 return cache.collisionShape）。
+  类型守卫：PlantRules.isBambooType（BAMBOO / BAMBOO_SAPLING），经 @Shadow getBlock() 取得。
+  注入方式：本代 Mixin（fabric-loader 0.20.x 携带的 mixin 0.8.7 分支）已把
+    @ModifyReturnValue 移除（该注解归 MixinExtras 所有；为遵守「不新增第三方依赖」
+    的约定不引入 MixinExtras），改用原版回退模式：
+    @Inject(..., at=@At("RETURN"), cancellable=true) + 回调参数
+    CallbackInfoReturnable<VoxelShape>，命中条件时 cir.setReturnValue(Shapes.empty())。
+    **cancellable=true 不可省**：本代 Mixin 的 setReturnValue 内部走 cancel 机制，
+    缺失时命中条件会抛 CancellationException: not cancellable（26.3 实机崩溃实证，
+    且发生在 Blocks 静态初始化阶段，直接启动崩溃）。
+  命中后返回 net.minecraft.world.phys.shapes.Shapes.empty()。
+  底格判定：pos.below() 的方块不是 Blocks.BAMBOO 即底格（动态，挖断中间仍成立）。
+
+四、功能二实现（保护甘蔗）
+  用 Fabric API 的 PlayerBlockBreakEvents.BEFORE（服务端触发）：
+  目标是 SUGAR_CANE 且下方不是 SUGAR_CANE 且功能启用 → 返回 false 取消破坏。
+  不选 Mixin：破坏流程在原版通用代码里，事件是官方正规拦截点，改动面最小。
+  连续拦截提示（protection/CaneGuardTracker）：
+    BEFORE 拦截时按玩家 UUID 计数（ConcurrentHashMap），同一玩家连续 >=5 次被挡
+    发一次聊天提示（sendSystemMessage）；PlayerBlockBreakEvents.AFTER（任意成功破坏）
+    清除计数，保证「连续」语义；120 秒无新拦截也重置一轮。
+    提示文案参数：次数、模组名（modmenu.nameTranslation 键，随语言环境）、
+    切换快捷键名。快捷键名是客户端数据，经 CaneGuardTracker.KeyHint 由客户端入口
+    注册（KeyBindings::toggleKeyName，读 KeyMapping.saveString()）；专用服务端未注册
+    时回退语言文件 message.betterbamboocane.key.default。
+
+五、配置与同步
+  Gson（游戏自带）读写 config/betterbamboocane.json。
+  单人游戏客户端与内置服务端同 JVM，共享 ConfigStore 的静态内存配置，
+  客户端改动服务端立即可见；同时落盘。专用服务端读各自目录的文件。
+
+六、快捷键（26.3 = SDL 输入）
+  键码一律用 com.mojang.blaze3d.platform.InputConstants.KEY_*（禁 GLFW 字面量）。
+  KeyMappingHelper.registerKeyMapping 注册两个 KeyMapping；
+  自定义分类 key.category.betterbamboocane.main，注册失败回退 GAMEPLAY。
+  注册必须放在 onInitializeClient() 主动调用（静态字段会踩 Options 时序坑）。
+  客户端 tick（ClientTickEvents.END_CLIENT_TICK）里 consumeClick() 消费。
+
+七、设置界面（26.3 新 GUI 体系）
+  Screen + Button.builder(...).bounds(...).build() + addRenderableWidget；
+  渲染用 extractRenderState(GuiGraphicsExtractor, ...)，左对齐文字用 gfx.text(Font,
+  Component, x, y, color)（26.3 的 GuiGraphicsExtractor 没有 drawString）；
+  打开界面用 minecraft.setScreenAndShow(...)；当前屏幕取 mc.gui.screen()
+  （Minecraft 类上已无 screen 字段）；动作栏消息用 player.sendOverlayMessage(...)
+  （displayClientMessage 已移除）。布局坐标在 init() 记录到字段，渲染阶段只读，
+  避免算式漂移。
+
+八、已知限制
+  1. 多人游戏保护底格甘蔗时，客户端挖矿动画先走完、服务端拒绝后回弹。
+  2. 专用服务端的配置需管理员在服务端侧修改文件。
+  3. 快捷键默认 L / K，若与其他模组冲突可在按键绑定页自行修改。
+
+九、作者
+  黑山大叔 · https://space.bilibili.com/19428259 · https://github.com/heiheids

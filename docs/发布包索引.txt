@@ -1,0 +1,77 @@
+更好的竹子和甘蔗收割 · 发布包索引（0.1.2）
+================================================================
+
+本包包含模组全部 7 个版本分支的构建产物（jars/）与中英文说明文档（docs/）。
+
+一、各 jar 对应关系（按你自己的游戏实例选择其中一个放入 mods 文件夹）
+  jars/betterbamboocane-fabric-26.3-0.1.1.jar      → Minecraft 26.3 · Fabric
+  jars/betterbamboocane-fabric-26.4-0.1.1.jar      → Minecraft 26.4 · Fabric
+  jars/betterbamboocane-fabric-26.4.1-0.1.2.jar    → Minecraft 26.4.1 · Fabric
+  jars/betterbamboocane-neoforge-26.3-0.1.1.jar    → Minecraft 26.3 · NeoForge
+  jars/betterbamboocane-neoforge-26.4-0.1.1.jar    → Minecraft 26.4 · NeoForge
+  jars/betterbamboocane-neoforge-26.4.1-0.1.2.jar  → Minecraft 26.4.1 · NeoForge
+  jars/betterbamboocane-neoforge-1.21.1-0.1.1.jar  → Minecraft 1.21.1 · NeoForge
+
+  注意：同一游戏实例只需放一个对应版本的 jar，不要混放。
+
+二、文档
+  docs/使用说明_中文.txt      中文使用说明（安装、功能、快捷键、设置页、配置文件）
+  docs/使用说明_English.txt   英文使用说明
+  docs/技术说明.txt           技术说明（实现原理、注入点、各版本 API 差异、已知限制）
+
+三、依赖
+  Fabric 版本：需要 Fabric Loader 0.20.1+ 与 Fabric API；ModMenu 可选（装了会有设置齿轮）。
+  NeoForge 版本：只需要对应版本的 NeoForge，无其他前置。
+
+四、功能摘要
+  1. 竹子最底一格（含竹笋状态）无碰撞箱，进竹林拾取不再卡脚。
+  2. 甘蔗最底一格无法被玩家破坏，避免误拆生长根基。
+  3. 竹子最底一格保护（仅 26.4.1 起）：最底一格竹子无法被玩家破坏（剑也打不掉）。
+  4. L 键打开设置页，K 键同时切换各功能开关；每个功能各带「启用」与「锁定」。
+  5. 连续 5 次以上试图破坏底格甘蔗被挡下时，聊天栏提示模组名与当前切换快捷键。
+
+五、作者
+  黑山大叔 · https://space.bilibili.com/19428259 · https://github.com/heiheids
+
+================================================================
+Better Bamboo & Sugarcane Harvesting - Release Index (0.1.2)
+================================================================
+
+This package contains the build artifacts of all 7 branches (jars/) and the
+Chinese / English documentation (docs/).
+
+1. Which jar to use (pick exactly one matching your game instance)
+  jars/betterbamboocane-fabric-26.3-0.1.1.jar      -> Minecraft 26.3 - Fabric
+  jars/betterbamboocane-fabric-26.4-0.1.1.jar      -> Minecraft 26.4 - Fabric
+  jars/betterbamboocane-fabric-26.4.1-0.1.2.jar    -> Minecraft 26.4.1 - Fabric
+  jars/betterbamboocane-neoforge-26.3-0.1.1.jar    -> Minecraft 26.3 - NeoForge
+  jars/betterbamboocane-neoforge-26.4-0.1.1.jar    -> Minecraft 26.4 - NeoForge
+  jars/betterbamboocane-neoforge-26.4.1-0.1.2.jar  -> Minecraft 26.4.1 - NeoForge
+  jars/betterbamboocane-neoforge-1.21.1-0.1.1.jar  -> Minecraft 1.21.1 - NeoForge
+
+  Note: install only the one jar matching your instance; do not mix them.
+
+2. Documentation
+  docs/使用说明_中文.txt      Chinese user guide
+  docs/使用说明_English.txt   English user guide
+  docs/技术说明.txt           Technical notes (implementation, injection points,
+                              per-version API differences, known limitations)
+
+3. Requirements
+  Fabric builds: Fabric Loader 0.20.1+ and Fabric API; ModMenu optional.
+  NeoForge builds: only the matching NeoForge version.
+
+4. Features
+  1. The bottom bamboo block (incl. sapling) has no collision, so you can walk
+     into bamboo patches to collect drops.
+  2. The bottom sugarcane block cannot be broken by players, preventing
+     accidental removal of the regrowth base.
+  3. Protect bottom bamboo block (26.4.1+ only): the bottom bamboo block cannot
+     be broken by players (not even with a sword).
+  4. Press L to open the settings screen; press K to toggle every feature.
+     Each feature has its own "Enabled" and "Locked" switch.
+  5. After 5 or more consecutive blocked attempts on the bottom sugarcane
+     block, chat shows the mod name and your current toggle hotkey.
+
+5. Author
+  Heishan Dashu - https://space.bilibili.com/19428259 - https://github.com/heiheids
