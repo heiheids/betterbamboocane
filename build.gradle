@@ -1,0 +1,100 @@
+plugins {
+    id 'java'
+    // ModDev 2.0.148 + Gradle 8.12.1 + Java 21: the exact combination the verified
+    // 1.21.1-NeoForge reference project (更多开关追踪) uses on this build host.
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+base {
+    // Artifact name rule (约定 §一.8): modid + loader + mc version, version appended by Gradle
+    // -> betterbamboocane-neoforge-1.21.1-0.1.0.jar
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+version = "${mod_version}"
+group = project.mod_group
+
+// NeoForge 1.21.1 runs on Java 21. The toolchain keeps the build reproducible no matter which JDK
+// starts Gradle.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+neoForge {
+    version = project.neo_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        client {
+            type = "client"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}
+
+// Expands the version into neoforge.mods.toml so the metadata always matches the jar.
+//
+// Do not use ProcessResources.expand here. It reads with a platform-dependent charset on this
+// build and silently double-encodes Chinese displayName/description. Reading and writing
+// explicitly as UTF-8 is the only version of this task that survives this Windows host.
+var generateModMetadata = tasks.register('generateModMetadata') {
+    var templateFile = file('src/main/templates/META-INF/neoforge.mods.toml')
+    var outputDir = layout.buildDirectory.dir('generated/sources/modMetadata')
+    inputs.file(templateFile)
+    inputs.properties(
+            minecraft_version      : project.minecraft_version,
+            minecraft_version_range: project.minecraft_version_range,
+            neo_version            : project.neo_version,
+            neo_version_range      : project.neo_version_range,
+            loader_version_range   : project.loader_version_range,
+            mod_id                 : project.mod_id,
+            mod_version            : project.mod_version)
+    outputs.dir(outputDir)
+    doLast {
+        var replaceProperties = [
+                minecraft_version      : project.minecraft_version,
+                minecraft_version_range: project.minecraft_version_range,
+                neo_version            : project.neo_version,
+                neo_version_range      : project.neo_version_range,
+                loader_version_range   : project.loader_version_range,
+                mod_id                 : project.mod_id,
+                mod_version            : project.mod_version
+        ]
+        var text = java.nio.file.Files.readString(templateFile.toPath(),
+                java.nio.charset.StandardCharsets.UTF_8)
+        replaceProperties.each { key, value ->
+            text = text.replace('${' + key + '}', value.toString())
+        }
+        var target = outputDir.get().file('META-INF/neoforge.mods.toml').asFile.toPath()
+        java.nio.file.Files.createDirectories(target.getParent())
+        java.nio.file.Files.writeString(target, text, java.nio.charset.StandardCharsets.UTF_8)
+    }
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+jar {
+    manifest {
+        attributes(
+                'Implementation-Title': project.mod_id,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'heiheids'
+        )
+    }
+    from('LICENSE') {
+        rename { "${it}_${project.mod_id}" }
+    }
+}

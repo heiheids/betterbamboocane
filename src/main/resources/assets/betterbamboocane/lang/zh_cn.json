@@ -1,0 +1,21 @@
+{
+  "mod.betterbamboocane.name": "更好的竹子和甘蔗收割",
+  "modmenu.nameTranslation.betterbamboocane": "更好的竹子和甘蔗收割",
+  "modmenu.descriptionTranslation.betterbamboocane": "竹子最底一格无碰撞，穿行竹林不卡脚；甘蔗最底一格防误拆。",
+  "key.category.betterbamboocane.main": "更好的竹子和甘蔗收割",
+  "key.betterbamboocane.open_settings": "打开模组设置",
+  "key.betterbamboocane.toggle_features": "切换功能开关（竹子无碰撞＋甘蔗保护）",
+  "screen.betterbamboocane.title": "更好的竹子和甘蔗收割 · 设置",
+  "screen.betterbamboocane.bamboo": "功能一：竹子最底一格无碰撞（含竹笋状态）",
+  "screen.betterbamboocane.cane": "功能二：甘蔗最底一格保护（无法被玩家破坏）",
+  "screen.betterbamboocane.enabled": "启用：%s",
+  "screen.betterbamboocane.locked": "锁定：%s",
+  "screen.betterbamboocane.on": "开",
+  "screen.betterbamboocane.off": "关",
+  "screen.betterbamboocane.hint": "锁定后，快捷键将无法切换该功能；锁定状态只能在设置页修改。",
+  "message.betterbamboocane.toggled": "功能开关 → 竹子无碰撞：%1$s ｜ 甘蔗保护：%2$s",
+  "message.betterbamboocane.cane_guard_hint": "已连续 %s 次试图破坏甘蔗最底一格：该方块正被模组「%s」的保护功能挡下（功能已开启）。按 %s 键可切换本模组功能开关。",
+  "message.betterbamboocane.key.default": "K（默认绑定）",
+  "message.betterbamboocane.state.on": "开",
+  "message.betterbamboocane.state.off": "关"
+}
