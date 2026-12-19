@@ -1,0 +1,76 @@
+Better Bamboo & Sugarcane Harvesting - User Guide (English) - 26.4.1 · v0.1.1
+================================================================
+
+[About]
+This mod fixes pain points of harvesting bamboo and sugarcane:
+  Pain 1: You can break every bamboo block except the bottom one. When you
+          walk into a bamboo patch to pick up the drops, the 1-block-tall
+          bamboo collision boxes block your path. This mod makes the bottom
+          bamboo block (whether it is a sapling or a stalk) collision-free,
+          so you can walk straight in and collect.
+  Pain 2: While harvesting sugarcane you often accidentally break the bottom
+          block that the plant needs to regrow. This mod protects the bottom
+          sugarcane block: players cannot break it.
+  Pain 3 (new in 26.4.1): Hitting bamboo with a sword also breaks the bottom
+          bamboo block in one hit. This mod adds "Protect bottom bamboo":
+          the bottom bamboo block cannot be broken by players.
+
+[Requirements]
+  - Minecraft 26.4.1 (Fabric)
+  - Fabric Loader 0.20.1 or newer
+  - Fabric API 0.170.0+26.4.1 (required)
+  - ModMenu (optional: adds a gear button in the Mods list that opens the settings page)
+
+[Install]
+Put betterbamboocane-fabric-26.4.1-0.1.1.jar into your .minecraft/mods folder.
+
+[Features]
+  Feature 1 "Bottom bamboo has no collision":
+      The bottom block of a bamboo column (the one whose below-block is not
+      bamboo) has an empty collision box, including the sapling state.
+      The bottom is detected dynamically: after breaking the middle, the
+      lowest remaining block is still treated as the bottom.
+  Feature 2 "Protect bottom sugarcane":
+      A sugarcane block whose below-block is not sugarcane cannot be broken
+      by players (survival and creative).
+      Note: in multiplayer the client mining animation finishes first, then
+      the block springs back when the server rejects the break. This is normal.
+      Friendly hint: after 5 or more consecutive blocked attempts on the bottom
+      sugarcane block, chat shows once: mod name + protection enabled + your
+      currently bound toggle hotkey. The counter resets after any successful
+      block break.
+  Feature 3 "Protect bottom bamboo" (new in 26.4.1):
+      A bamboo block whose below-block is not bamboo cannot be broken by
+      players; a sword cannot break it in one hit either.
+      (Note: the event layer cannot tell which item is held, so the block is
+      protected against any player break attempt, not only swords.)
+
+[Hotkeys] (rebindable under Options -> Key Bindings -> category
+ "Better Bamboo & Sugarcane")
+  Default L: open the mod settings screen.
+  Default K: toggle every feature at once (locked features are ignored);
+             the action bar shows the new state of each feature.
+
+[Settings Screen]
+Each feature has one row with two buttons:
+  "Enabled: ON/OFF" - the feature switch; the hotkey toggles this.
+  "Locked: ON/OFF"  - while locked, the hotkey cannot toggle the feature;
+                      only the settings page can unlock it.
+Every change is saved to the config file immediately.
+
+[Config File]
+config/betterbamboocane.json, e.g.:
+  {
+    "bambooNoCollision":  { "enabled": true, "locked": false },
+    "sugarcaneProtected": { "enabled": true, "locked": false },
+    "bambooProtected":    { "enabled": true, "locked": false }
+  }
+(An old config without bambooProtected is read as enabled, not locked.)
+Singleplayer: client and integrated server share the same config; changes
+take effect immediately. Dedicated server: the server reads its own copy of
+the file; the admin must edit it on the server side.
+
+[Author]
+  Author: Heishan Dashu
+  Home:   https://space.bilibili.com/19428259
+  GitHub: https://github.com/heiheids

@@ -1,0 +1,21 @@
+{
+  "modmenu.nameTranslation.betterbamboocane": "Better Bamboo & Sugarcane Harvesting",
+  "modmenu.descriptionTranslation.betterbamboocane": "The bottom bamboo block (incl. sapling) has no collision so you can walk through; the bottom sugarcane block is protected from accidental breaking.",
+  "key.category.betterbamboocane.main": "Better Bamboo & Sugarcane",
+  "key.betterbamboocane.open_settings": "Open Mod Settings",
+  "key.betterbamboocane.toggle_features": "Toggle Features (Bamboo Collision + Cane Protection)",
+  "screen.betterbamboocane.title": "Better Bamboo & Sugarcane Harvesting - Settings",
+  "screen.betterbamboocane.bamboo": "Feature 1: Bottom bamboo block has no collision (incl. sapling)",
+  "screen.betterbamboocane.cane": "Feature 2: Protect bottom sugarcane block (cannot be broken by players)",
+  "screen.betterbamboocane.bamboo_protect": "Feature 3: Protect bottom bamboo block (cannot be broken with a sword in one hit)",
+  "screen.betterbamboocane.enabled": "Enabled: %s",
+  "screen.betterbamboocane.locked": "Locked: %s",
+  "screen.betterbamboocane.on": "ON",
+  "screen.betterbamboocane.off": "OFF",
+  "screen.betterbamboocane.hint": "When locked, the hotkey cannot toggle this feature; only the settings page can change the lock.",
+  "message.betterbamboocane.toggled": "Features toggled -> Bamboo no-collision: %1$s | Cane protection: %2$s | Bamboo protection: %3$s",
+  "message.betterbamboocane.cane_guard_hint": "You have tried to break the bottommost sugarcane block %s times in a row: it is protected by the \"%s\" mod (protection enabled). Press %s to toggle this mod's features.",
+  "message.betterbamboocane.key.default": "K (default binding)",
+  "message.betterbamboocane.state.on": "ON",
+  "message.betterbamboocane.state.off": "OFF"
+}
