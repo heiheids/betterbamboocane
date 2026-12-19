@@ -1,0 +1,78 @@
+更好的竹子和甘蔗收割 · 技术说明 — 26.4.1 NeoForge · v0.1.1
+================================================================
+
+一、工程坐标（NeoForge 26.4.1 分支）
+  目标：Minecraft 26.4.1 / NeoForge 26.4.1.3-beta，Java 25（构建机 JDK 25）
+  构建：Gradle 9.7.1 + ModDevGradle（net.neoforged.moddev 2.0.148），离线缓存 +
+        在线解析 26.4.1.3-beta 依赖；无 Fabric 依赖、无 ModMenu。
+  映射：26.x 起本体不再混淆 → 源码直接用 net.minecraft.* 官方名，无需 refmap。
+
+二、包结构与模块职责
+  com.heishan.betterbamboocane
+    BetterBambooSugarcane        公共入口：加载配置、注册游戏总线监听
+    config/ModConfig             配置数据模型（三功能 × 启用/锁定）
+    config/ConfigStore           配置存取：内存单例 + config/betterbamboocane.json
+    core/PlantRules              「最底一格」判定（功能二/三共用唯一判定来源）
+    mixin/BlockStateBaseCollisionMixin   功能一（竹子/竹笋碰撞）
+    protection/BottomSugarcaneGuard      功能二 + 功能三（甘蔗/竹子最底保护）
+    protection/CaneGuardTracker          连续拦截计数与提示
+    client/BetterBambooSugarcaneClient   客户端入口（RegisterKeyMappingsEvent 等）
+    client/KeyBindings           两个快捷键的注册与消费
+    client/SettingsScreen        设置界面（三功能各一行）
+
+三、功能一实现（碰撞）
+  注入点：BlockBehaviour$BlockStateBase 的 getCollisionShape 两个重载
+  （2 参走 clinit 缓存、3 参实时），@Mixin(targets=...) + @At("RETURN")
+  （RETURN 注入覆盖缓存提前返回的 return），每次查询用真实 level/pos 动态判定。
+  **不能注入方块类自身的 getCollisionShape**：BlockStateBase 在 Blocks.<clinit>
+  阶段把碰撞结果写进 final Cache.collisionShape 并永久复用，注入方块类只会影响
+  clinit 那一次，把空碰撞写死进缓存、功能开关失效（字节码实证）。
+  类型守卫：PlantRules.isBambooType（BAMBOO / BAMBOO_SAPLING），经 @Shadow getBlock() 取得。
+  注入必须声明 cancellable = true：本代 Mixin 的 setReturnValue 内部走 cancel 机制，
+  缺失时命中条件即抛 CancellationException: not cancellable（26.3 实机崩溃实证）。
+  底格判定：pos.below() 的方块不是 Blocks.BAMBOO 即底格（动态，挖断中间仍成立）。
+
+四、功能二实现（保护甘蔗）+ 功能三（保护竹子最底，26.4.1 新增）
+  破坏拦截走 NeoForge 游戏事件总线（NeoForge.EVENT_BUS）的可取消事件
+  net.neoforged.neoforge.event.level.block.BreakBlockEvent（实现 ICancellableEvent，
+  带 getPlayer/getState/getPos/getLevel；26.4 起 getLevel() 返回 LevelAccessor，
+  实现 BlockGetter，与 PlantRules 参数直接兼容）。
+  同一个 onBreakBlock 回调里并列两条判定：
+    功能二：SUGAR_CANE 且下方不是 SUGAR_CANE 且 sugarcaneProtected 启用
+            → CaneGuardTracker.blockedAttempt + setCanceled(true)；
+    功能三：BAMBOO 且下方不是 BAMBOO 且 bambooProtected 启用 → setCanceled(true)，
+            不触发连续拦截提示（提示仅针对甘蔗）。
+  成功破坏信号：BlockDropsEvent.getBreaker() instanceof Player 时
+  CaneGuardTracker.successfulBreak 清除连续计数；另有 120 秒时间窗兜底。
+  说明事件层拿不到玩家手持物品，无法只拦「剑」，故对玩家破坏该格竹子的所有方式统一拦截。
+  配置新增 bambooProtected 开关对（启用/锁定），设置页新增第三行，
+  总开关快捷键与动作栏反馈同时覆盖三个功能。
+
+五、配置与同步
+  Gson（游戏自带）读写 config/betterbamboocane.json。
+  单人游戏客户端与内置服务端同 JVM，共享 ConfigStore 的静态内存配置；
+  同时落盘。专用服务端读各自目录的文件。
+  旧配置缺少 bambooProtected 字段时按默认值（启用、未锁定）处理。
+
+六、快捷键
+  键码用 com.mojang.blaze3d.platform.InputConstants.KEY_*（26.3+ SDL 输入）。
+  按键经 modBus 的 RegisterKeyMappingsEvent 注册（KeyMapping 4 参构造）；
+  客户端 tick 用 NeoForge.EVENT_BUS 的 ClientTickEvent.Post；
+  分类 KeyMapping.Category.register(Identifier) 失败回退 GAMEPLAY。
+
+七、设置界面（26.4 GUI 体系）
+  Screen + Button.builder(...).bounds(...).build() + addRenderableWidget；
+  26.4 起渲染回调为单参 extractRenderState(GuiGraphicsExtractor)；
+  左对齐文字用 gfx.text(Font, Component, x, y, color)；
+  打开界面用 minecraft.setScreenAndShow(...)；当前屏幕取 mc.gui.screen()；
+  动作栏消息用 player.sendOverlayMessage(...)。
+  无 ModMenu 集成，设置界面只通过快捷键（默认 L）打开。
+
+八、已知限制
+  1. 多人游戏保护底格甘蔗/竹子时，客户端挖矿动画先走完、服务端拒绝后回弹。
+  2. 专用服务端的配置需管理员在服务端侧修改文件。
+  3. 快捷键默认 L / K，若与其他模组冲突可在按键绑定页自行修改。
+  4. 功能三不区分工具：任何玩家破坏该格竹子的尝试都会被挡下（事件层拿不到手持物品）。
+
+九、作者
+  黑山大叔 · https://space.bilibili.com/19428259 · https://github.com/heiheids
