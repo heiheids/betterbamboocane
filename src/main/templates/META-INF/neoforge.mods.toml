@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "MIT"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "更好的竹子和甘蔗收割"
+authors = "黑山大叔 | Bilibili: https://space.bilibili.com/19428259 | GitHub: https://github.com/heiheids"
+description = '''竹子最底一格无碰撞，穿行竹林不卡脚；甘蔗最底一格防误拆。 The bottom bamboo block (incl. sapling) has no collision so you can walk through; the bottom sugarcane block is protected from accidental breaking.'''
+logoFile = "assets/betterbamboocane/icon.png"
+
+# Common mixin: bottom bamboo block (incl. sapling) gets an empty collision shape.
+[[mixins]]
+config = "betterbamboocane.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
